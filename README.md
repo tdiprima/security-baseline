@@ -45,7 +45,7 @@ Symlinks are also created in the current directory for quick access:
 
 **Run as root** for full access. The script will warn (but continue) if you're not.
 
-```bash
+```sh
 sudo bash snapshot.sh
 ```
 
