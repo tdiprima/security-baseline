@@ -1,6 +1,6 @@
 # Linux Baseline 🐧 
 
-A single Bash script that captures a complete security baseline snapshot of any Linux system — no dependencies, no setup, just run it.
+A simple Bash script that captures a complete security baseline snapshot of any Linux system — no dependencies, no setup, just run it.
 
 ## What Goes Unnoticed Until It's Too Late
 
@@ -45,7 +45,7 @@ Symlinks are also created in the current directory for quick access:
 
 **Run as root** for full access. The script will warn (but continue) if you're not.
 
-```sh
+```bash
 sudo bash snapshot.sh
 ```
 
