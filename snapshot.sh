@@ -133,7 +133,7 @@ find /etc/sudoers.d /etc/sudoers -type f 2>/dev/null | while read -r f; do colle
     find / -xdev -type d -perm -0002 2>/dev/null | awk 'NR<=50'
     echo ""
     echo "=== World-Writable Files ==="
-    find / -xdev -writable -type f 2>/dev/null | awk 'NR<=50'
+    find / -xdev -type f -perm -0002 2>/dev/null | awk 'NR<=50'
 ) | log_section "9. World-Writable Files/Directories"
 
 # 10. Suspicious Permissions (SUID/SGID/777)
