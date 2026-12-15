@@ -4,6 +4,11 @@
 
 set -euo pipefail
 
+if [ "$(id -u)" -ne 0 ]; then
+    echo "Error: must run with sudo: sudo $0" >&2
+    exit 1
+fi
+
 OUTPUT_DIR="$(pwd)/linux-baseline-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUTPUT_DIR"
 HTML_FILE="$OUTPUT_DIR/baseline-report.html"
@@ -125,19 +130,19 @@ find /etc/sudoers.d /etc/sudoers -type f 2>/dev/null | while read -r f; do colle
 (
     echo "=== World-Writable Directories ==="
     # find / -xdev -writable -type d 2>/dev/null | head -50
-    find / -xdev -type d -perm -0002 2>/dev/null | head -50
+    find / -xdev -type d -perm -0002 2>/dev/null | awk 'NR<=50'
     echo ""
     echo "=== World-Writable Files ==="
-    find / -xdev -writable -type f 2>/dev/null | head -50
+    find / -xdev -writable -type f 2>/dev/null | awk 'NR<=50'
 ) | log_section "9. World-Writable Files/Directories"
 
 # 10. Suspicious Permissions (SUID/SGID/777)
 (
     echo "=== SUID/SGID Binaries ==="
-    find / -xdev \( -perm -4000 -o -perm -2000 \) 2>/dev/null | head -50
+    find / -xdev \( -perm -4000 -o -perm -2000 \) 2>/dev/null | awk 'NR<=50'
     echo ""
     echo "=== Mode 777 ==="
-    find / -xdev -perm 777 2>/dev/null | head -50
+    find / -xdev -perm 777 2>/dev/null | awk 'NR<=50'
 ) | log_section "10. Suspicious Permissions"
 
 # 11. Login History
@@ -154,7 +159,7 @@ done
 
 # 12. Running Processes
 (
-    ps auxww | head -100
+    ps auxww | awk 'NR<=100'
 ) | log_section "12. Running Processes"
 
 # 13. Mounted Filesystems
