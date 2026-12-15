@@ -22,7 +22,7 @@ log_section() {
     echo "=== $title ===" >> "$TXT_FILE"
     echo "<h2>$title</h2>" >> "$HTML_FILE"
     echo "<pre>" >> "$HTML_FILE"
-    tee -a "$TXT_FILE" >> "$HTML_FILE"
+    tee -a "$TXT_FILE" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g' >> "$HTML_FILE"
     echo "</pre>" >> "$HTML_FILE"
     echo "" >> "$TXT_FILE"
 }
