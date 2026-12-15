@@ -102,13 +102,14 @@ done
     done
     echo ""
     echo "=== System Crons ==="
-    find /etc/cron* -type f -executable 2>/dev/null | xargs ls -la 2>/dev/null || true
-    find /etc/cron.d /etc/cron.daily /etc/cron.hourly /etc/cron.monthly /etc/cron.weekly -type f 2>/dev/null | xargs ls -la 2>/dev/null || true
+    find /etc/cron* -type f -executable 2>/dev/null | xargs -r ls -la 2>/dev/null || true
+    find /etc/cron.d /etc/cron.daily /etc/cron.hourly /etc/cron.monthly /etc/cron.weekly -type f 2>/dev/null | xargs -r ls -la 2>/dev/null || true
 ) | log_section "6. Cron Jobs"
 for user in $(cut -d: -f1 /etc/passwd); do
     crontab -u "$user" -l > "$EVIDENCE_DIR/crontab-$user" 2>/dev/null || :
 done
-find /etc/cron* -type f 2>/dev/null | while read -r f; do collect_evidence "$f"; done
+find /etc/cron* -type f 2>/dev/null | while read -r f; do collect_evidence "$f"; done \
+    || echo "WARN: cron evidence collection incomplete (missing or unreadable /etc/cron*)" >&2
 
 # 7. Sudo Privileges
 (
@@ -116,10 +117,11 @@ find /etc/cron* -type f 2>/dev/null | while read -r f; do collect_evidence "$f";
     find /etc/sudoers.d -type f 2>/dev/null | sort | while read -r f; do
         echo "=== $f ==="
         cat "$f" 2>/dev/null || true
-    done
+    done || echo "WARN: /etc/sudoers.d missing or unreadable"
     grep -v '^#' /etc/sudoers 2>/dev/null | grep -v '^$' || true
 ) | log_section "7. Sudo Privileges"
-find /etc/sudoers.d /etc/sudoers -type f 2>/dev/null | while read -r f; do collect_evidence "$f"; done
+find /etc/sudoers.d /etc/sudoers -type f 2>/dev/null | while read -r f; do collect_evidence "$f"; done \
+    || echo "WARN: sudo evidence collection incomplete (missing or unreadable sudoers paths)" >&2
 
 # 8. Outbound Connections
 (
