@@ -102,8 +102,8 @@ done
     done
     echo ""
     echo "=== System Crons ==="
-    find /etc/cron* -type f -executable 2>/dev/null | xargs -r ls -la 2>/dev/null || true
-    find /etc/cron.d /etc/cron.daily /etc/cron.hourly /etc/cron.monthly /etc/cron.weekly -type f 2>/dev/null | xargs -r ls -la 2>/dev/null || true
+    find /etc/cron* -type f -executable -exec ls -la {} + 2>/dev/null || true
+    find /etc/cron.d /etc/cron.daily /etc/cron.hourly /etc/cron.monthly /etc/cron.weekly -type f -exec ls -la {} + 2>/dev/null || true
 ) | log_section "6. Cron Jobs"
 for user in $(cut -d: -f1 /etc/passwd); do
     crontab -u "$user" -l > "$EVIDENCE_DIR/crontab-$user" 2>/dev/null || :
